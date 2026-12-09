@@ -36,7 +36,7 @@ class Graph:
         """Implementation of the algorithm. It find the better path,
         check the zone's types (restricted, blocked), and returns the path
         like a dict"""
-        pq: list[float, tuple[float, str]] = []
+        pq: list[tuple[float, str]] = []
         dist: dict[str, float] = {}
         previous: dict[str, str | None] = {}
         for name in self.zones_by_name:
@@ -53,7 +53,8 @@ class Graph:
                 continue
             for x in self.adj_list[actual_zone]:
                 if self.zones_by_name[actual_zone].is_blocked():
-                    raise ValueError(f"{self.zones_by_name[actual_zone]} is blocked")
+                    raise ValueError(f"{self.zones_by_name[actual_zone]}"
+                                     "is blocked")
                 v = x.other_end(actual_zone)
                 weight = self.zones_by_name[v].move_cost()
                 if dist[v] > total_cost + weight:

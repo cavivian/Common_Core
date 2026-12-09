@@ -21,7 +21,6 @@ class Visual:
         self.cell_size: float = 0
         self.zone_positions: dict[str, tuple[float, float]] = {}
         self.radius: float = 25
-        self.font = None
         self.moving: bool = False
 
     def body(self) -> None:
@@ -140,9 +139,9 @@ class Maps:
         self.matrix = self.build_matrix()
         self.zones_in_matrix()
 
-    def build_matrix(self) -> list[list[Zone | str]]:
+    def build_matrix(self) -> list[str]:
         """This method creates the matrix that will be used """
-        temp: list[list[Zone | str]] = []
+        temp: list[str] = []
         for j in range(self.min_y, self.max_y + 1):
             riga = []
             for i in range(self.min_x, self.max_x + 1):
