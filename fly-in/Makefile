@@ -30,4 +30,4 @@ lint-strict:
 	uv run mypy --strict
 
 
-.PHONY: install run debug clean lint lint-strict build
+.PHONY: install run debug clean lint lint-strict

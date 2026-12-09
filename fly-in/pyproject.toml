@@ -1,7 +1,11 @@
 [project]
 name = "fly-in"
 version = "0.1.0"
-description = "Add your description here"
+description = "Pathfinding and graphics project"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+    "flake8>=7.4.1",
+    "mypy>=2.4.1",
+    "pygame>=2.6.1",
+]

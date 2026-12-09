@@ -13,12 +13,13 @@ CONNECTIONS = r"""(?:connection):\s
                   (?:\s\[(?P<tags>\w+=[^\s=\[\]]+(?:\s\w+=[^\s=\[\]]+)*)\])?"""
 ZONE_DEFAULTS: dict[str, str] = {"zone": "normal", "max_drones": "1"}
 LINK_DEFAULTS: dict[str, str] = {"max_link_capacity": "1"}
-VALID_ZONES = {"normal", "blocked", "restricted", "priority"}
+VALID_ZONES: set[str] = {"normal", "blocked", "restricted", "priority"}
 
 
 class ParseError(Exception):
     """This class raise the errors of the program, and displays the line
     and the problem"""
+
     def __init__(self, index: int, cause: str) -> None:
         self.index = index
         self.cause = cause
@@ -28,8 +29,9 @@ class ParseError(Exception):
 class Parsing:
     """This class checks that every line of
     the file given is written correctly"""
+
     def __init__(self, path: str) -> None:
-        self.path = path
+        self.path: str = path
         self.connections: list[Connection] = []
         self.zone: list[Zone] = []
         self.nb_drones: int | None = None
@@ -127,7 +129,15 @@ class Parsing:
                              f"{result['zone1']}-{result['zone2']}")
         self.connections.append(Connection(zone1=result['zone1'],
                                            zone2=result['zone2'],
-                                           max_link_capacity=capacity))
+                                           max_link_capacity=capacity,
+                                           name=result))
+
+    def give_default(self, storage: dict[str, str],
+                     defaults: dict[str, str]) -> dict[str, str]:
+        """Add the missing keys of `storage`, using `defaults`."""
+        for key, value in defaults.items():
+            storage.setdefault(key, value)
+        return storage
 
     def check_all(self) -> None:
         """ This is an ultimate check,
@@ -150,11 +160,4 @@ class Parsing:
             if key in storage:
                 raise ValueError(f"duplicate tag '{key}'")
             storage[key] = value
-        return storage
-
-    def give_default(self, storage: dict[str, str],
-                     defaults: dict[str, str]) -> dict[str, str]:
-        """Add the missing keys of `storage`, using `defaults`."""
-        for key, value in defaults.items():
-            storage.setdefault(key, value)
         return storage

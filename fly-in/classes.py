@@ -20,10 +20,16 @@ class Drone:
     """This class represents the info about a Drone"""
 
     def __init__(self, drone_id: int, start: str) -> None:
-        self.drone_id = drone_id  # indice del drone
+        self.drone_id: int = drone_id  # indice del drone
         self.zone: str = start  # mi dice il nome della zona in cui si trova
         self.connection: str | None = None
         # ^ mi dice il nome della connessione in cui si trova
+
+    def __str__(self):
+        return str(self.drone_id)
+
+    def __repr__(self):
+        return self.__str__()
 
     def go(self, update: str) -> None:
         """Updating the zone name when the drone moves on"""
@@ -45,11 +51,12 @@ class Fleet:
 
     def __init__(self, start_zone: str, nb_drones: int,
                  end_zone: str) -> None:
-        self.start_zone = start_zone
-        self.nb_drones = nb_drones
-        self.end_zone = end_zone
+        self.start_zone: str = start_zone
+        self.nb_drones: int = nb_drones
+        self.end_zone: str = end_zone
         self.drones: list[Drone] = []
         self.create_list_of_class_drones()
+        print(f"number of drones :{self.drones}")
 
     def create_list_of_class_drones(self) -> None:
         """Create one Drone for each id, from 1 to nb_drones."""
@@ -62,7 +69,7 @@ class Fleet:
 
 
 class Zone:
-    """Class that creates the zones"""
+    """Class that represents the zones"""
 
     def __init__(self, name: str,
                  x: int, y: int,
@@ -71,13 +78,24 @@ class Zone:
                  max_drones: int,
                  status: ZoneStatus
                  ) -> None:
-        self.name = name
-        self.x = x
-        self.y = y
+        """Initialization of the variables used in this class"""
+        self.name: str = name
+        self.x: int = x
+        self.y: int = y
         self.typezone = typezone
-        self.color = color
-        self.max_drones = max_drones
+        self.color: str | None = color
+        self.max_drones: int = max_drones
         self.status = status
+
+    def __str__(self):
+        return (self.name)
+
+    def __repr__(self):
+        return self.__str__()
+
+    def has_priority(self) -> bool:
+        """Return True if the zone has priority"""
+        return self.typezone == ZoneType.PRIORITY
 
     def is_blocked(self) -> bool:
         """Return True if drones can never enter this zone."""
@@ -85,17 +103,24 @@ class Zone:
 
     def move_cost(self) -> int:
         """Return how many turns a drone needs to enter this zone."""
+        if self.is_blocked():
+            raise ValueError(f"This is a {ZoneType.BLOCKED} zone")
         if self.typezone == ZoneType.RESTRICTED:
             return 2
         return 1
 
     def has_room(self, drones_inside: int) -> bool:
         """Return True if one more drone can be in the zone.
-
         Start and end zones have no limit."""
         if self.status != ZoneStatus.HUB:
             return True
         return drones_inside < self.max_drones
+
+    def get_priority(self) -> int:
+        """Return 0 if a zone is priority, else 1"""
+        if self.typezone == ZoneType.PRIORITY:
+            return 0
+        return 1
 
 
 class Connection:
@@ -104,10 +129,19 @@ class Connection:
     def __init__(self, zone1: str,
                  zone2: str,
                  max_link_capacity: int,
+                 name: str
                  ) -> None:
-        self.zone1 = zone1
-        self.max_link_capacity = max_link_capacity
-        self.zone2 = zone2
+        """Initialization of the variables used in this class"""
+        self.zone1: str = zone1
+        self.max_link_capacity: int = max_link_capacity
+        self.zone2: str = zone2
+        self.name: str = name
+
+    def __str__(self):
+        return str(self.zone1)
+
+    def __repr__(self):
+        return self.__str__()
 
     def other_end(self, zone: str) -> str:
         """Return the zone at the opposite end of the connection."""
