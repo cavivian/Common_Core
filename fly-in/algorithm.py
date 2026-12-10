@@ -36,7 +36,7 @@ class Graph:
         """Implementation of the algorithm. It find the better path,
         check the zone's types (restricted, blocked), and returns the path
         like a dict"""
-        pq: list[tuple[float, str]] = []
+        pq: list[tuple[float, int, str]] = []
         dist: dict[str, float] = {}
         previous: dict[str, str | None] = {}
         for name in self.zones_by_name:

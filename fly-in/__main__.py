@@ -1,10 +1,11 @@
 import sys
 from parse import Parsing, ParseError
-from classes import ZoneStatus  # Fleet
+from classes import ZoneStatus, Fleet
 from algorithm import Graph
 from visual import Visual
 
-#class Main:
+
+# class Main:
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("I only need 1 argument")
@@ -16,10 +17,10 @@ def main() -> None:
                      if z.status == ZoneStatus.START_HUB)
         end = next(z.name for z in io.zone
                    if z.status == ZoneStatus.END_HUB)
-        visual = Visual(io.zone, io.nb_drones, io.connections)
+        fleet = Fleet(start, io.nb_drones, end)
+        visual = Visual(io.zone, fleet.drones, io.connections)
         # maps = Maps(io.zone)
         # maps.build_matrix()
-        # fleet = Fleet(start, io.nb_drones, end)
         graph = Graph(io.zone, io.connections, start, end)
         graph.zones_by_name[start].x
         visual.body()
@@ -29,6 +30,7 @@ def main() -> None:
         raise SystemExit(f"Error: cannot read '{sys.argv[1]}': {e.strerror}")
     except (ParseError, ValueError) as e:
         raise SystemExit(f"Error: {e}")
+
 
 if __name__ == "__main__":
     main()

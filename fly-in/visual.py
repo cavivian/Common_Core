@@ -20,7 +20,7 @@ class Visual:
         self.cell_width: float = 0
         self.cell_size: float = 0
         self.zone_positions: dict[str, tuple[float, float]] = {}
-        self.radius: float = 25
+        self.radius: float = 35
         self.moving: bool = False
 
     def body(self) -> None:
@@ -31,8 +31,9 @@ class Visual:
             - call take_clock() method
             - run the display"""
         pygame.init()
-        self.font = pygame.font.Font(None, 10)
-        screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.RESIZABLE)
+        self.font = pygame.font.Font(None, 15)
+        screen: pygame.surface.Surface = pygame.display.set_mode(
+            (WIDTH, HEIGHT), pygame.RESIZABLE)
         self.take_clock()
         while self.running:
             larghezza, altezza = screen.get_size()
@@ -45,11 +46,12 @@ class Visual:
         """Method of the clock"""
         self.clock = pygame.time.Clock()
 
-    def display(self, screen) -> None:
+    def display(self, screen: pygame.surface.Surface) -> None:
         """Method of the screen"""
         screen.fill((0, 0, 0))
         pygame.display.set_caption("Fly-in")
         self.draw_the_circle(screen)
+        self.draw_the_drone(screen)
         pygame.display.flip()
         self.events()
         self.clock.tick(60)
@@ -79,7 +81,7 @@ class Visual:
             center_y: float = (row * self.cell_size) + (self.cell_size / 2)
             self.zone_positions[z.name] = center_x, center_y
 
-    def draw_the_circle(self, screen) -> None:
+    def draw_the_circle(self, screen: pygame.surface.Surface) -> None:
         """That method draws the circle. Every circle represents
         a zone of the map. In the first cyclethe lines of the connections
         are drawn, while in the second the zones and names"""
@@ -119,7 +121,14 @@ class Visual:
                 con_pos = self.zone_positions[other_zone]
                 conn_list.append(con_pos)
         return conn_list
-        
+
+    def draw_the_drone(self, screen: pygame.surface.Surface) -> None:
+        for drone in self.drones:
+            print(self.zone_positions.keys())
+            print(drone.zone)
+            coord = self.zone_positions[drone.zone]
+            pygame.draw.polygon(screen, (0, 0, 0), coord)
+
 
 class Maps:
     """This class creates the map matrix. In fact,
@@ -139,11 +148,11 @@ class Maps:
         self.matrix = self.build_matrix()
         self.zones_in_matrix()
 
-    def build_matrix(self) -> list[str]:
+    def build_matrix(self) -> list[list[Zone | str]]:
         """This method creates the matrix that will be used """
-        temp: list[str] = []
+        temp: list[list[Zone | str]] = []
         for j in range(self.min_y, self.max_y + 1):
-            riga = []
+            riga: list[Zone | str] = []
             for i in range(self.min_x, self.max_x + 1):
                 riga.append('.')
             temp.append(riga)
