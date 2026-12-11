@@ -1,5 +1,5 @@
 import pygame
-from classes import Zone, Drone, Connection
+from classes import Zone, Drone, Connection, Simulation
 
 WIDTH, HEIGHT = 800, 600
 
@@ -8,11 +8,12 @@ class Visual:
     """Graphical representation using pygame"""
 
     def __init__(self, zones: list[Zone], drones: list[Drone],
-                 connection: list[Connection]) -> None:
+                 connection: list[Connection], simulation: Simulation) -> None:
         """Variable declarations"""
         self.zones: list[Zone] = zones
         self.drones: list[Drone] = drones
         self.connections: list[Connection] = connection
+        self.simulation: Simulation = simulation
         self.running: bool = True
         self.delta_time: float = 0.0
         self.maps = Maps(self.zones)
@@ -48,7 +49,7 @@ class Visual:
 
     def display(self, screen: pygame.surface.Surface) -> None:
         """Method of the screen"""
-        screen.fill((0, 0, 0))
+        screen.fill((255, 182, 193))
         pygame.display.set_caption("Fly-in")
         self.draw_the_circle(screen)
         self.draw_the_drone(screen)
@@ -63,7 +64,7 @@ class Visual:
                 self.running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
-                    self.moving = True
+                    self.simulation.run()
 
     def calculate_cell_size(self, larghezza: float, altezza: float) -> None:
         """This method calculates the height and the  width of the cells"""
@@ -123,11 +124,15 @@ class Visual:
         return conn_list
 
     def draw_the_drone(self, screen: pygame.surface.Surface) -> None:
+        """This method draws the drones"""
         for drone in self.drones:
-            print(self.zone_positions.keys())
-            print(drone.zone)
             coord = self.zone_positions[drone.zone]
-            pygame.draw.polygon(screen, (0, 0, 0), coord)
+            x, y = coord
+            top = (x, y - 15)
+            inf_sx = (x - 15, y + 15)
+            inf_dx = (x + 15, y + 15)
+            pygame.draw.polygon(screen, (0, 0, 0), (coord, top, inf_sx, inf_dx)
+                                )
 
 
 class Maps:

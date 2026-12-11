@@ -24,6 +24,8 @@ class Drone:
         self.zone: str = start  # mi dice il nome della zona in cui si trova
         self.connection: str | None = None
         # ^ mi dice il nome della connessione in cui si trova
+        self.path_index: int = 0
+        self.started: bool = False
 
     def __str__(self) -> str:
         return str(self.drone_id)
@@ -45,88 +47,12 @@ class Drone:
         self.zone = update_zone
         self.connection = None
 
-    # def move(self) -> None:
-
-
-# class Rettangolo:
-#     def __init__(self, coord: tuple[int, int] = (960, 540),
-#                  screen_size: tuple[int, int] = (1920, 1080)):
-#         self.x = coord[0]
-#         self.y = coord[1]
-#         self.screen_size = screen_size
-#         self.speed_x = 0
-#         self.speed_y = 0
-#         self.rect = pygame.rect.Rect(0, 0, 50, 50)
-#         self.rect.center = (self.x, self.y)
-
-#     def set_speed(self, hor_speed: int, vert_speed: int):
-#         self.speed_x = hor_speed
-#         self.speed_y = vert_speed
-#         self.rect.center = (self.x, self.y)
-
-#     def move(self):
-#         self.x += self.speed_x
-#         self.y += self.speed_y
-#         if self.x < 0:
-#             self.x = self.screen_size[0]
-#         if self.y < 0:
-#             self.y = self.screen_size[1]
-#         if self.x > self.screen_size[0]:
-#             self.x = 0
-#         if self.y > self.screen_size[1]:
-#             self.y = 0
-#         self.rect.center = (self.x, self.y)
-
-
-# def main():
-#     pygame.init()
-#     display = pygame.display.set_mode((1920, 1080))
-#     clock = pygame.time.Clock()
-#     rettangolo = Rettangolo()
-#     running = True
-#     dt = 0
-
-#     while running:
-#         display.fill((230, 210, 220))
-#         pygame.draw.rect(display, (150, 110, 130), rettangolo.rect)
-#         rettangolo.move()
-#         pygame.display.flip()
-#         tempo_passato += dt
-#         tempo_totale = 200
-#         progresso = tempo_passato / tempo_totale
-#         for event in pygame.event.get():
-#             if event.type == pygame.QUIT:
-#                 running = False
-#             if event.type == pygame.KEYDOWN:
-#                 if event.key == pygame.K_q:
-#                     running = False
-#                 if event.key == pygame.K_UP:
-#                     rettangolo.set_speed(0, -2)
-#                 if event.key == pygame.K_DOWN:
-#                     rettangolo.set_speed(0, 2)
-#                 if event.key == pygame.K_RIGHT:
-#                     rettangolo.set_speed(2, 0)
-#                 if event.key == pygame.K_LEFT:
-#                     rettangolo.set_speed(-2, 0)
-#             if event.type == pygame.KEYUP:
-#                 if event.key == pygame.K_UP:
-#                     rettangolo.set_speed(0, 0)
-#                 if event.key == pygame.K_DOWN:
-#                     rettangolo.set_speed(0, 0)
-#                 if event.key == pygame.K_RIGHT:
-#                     rettangolo.set_speed(0, 0)
-#                 if event.key == pygame.K_LEFT:
-#                     rettangolo.set_speed(0, 0)
-#         clock.tick(120)
-#     pygame.quit()
-
-
-# if __name__ == "__main__":
-#     main()
+    def advance_path(self) -> None:
+        self.path_index += 1
 
 
 class Fleet:
-    """Hold all the drones and tell if they have all reached the end."""
+    """Handle all the drones and tell if they have all reached the end."""
 
     def __init__(self, start_zone: str, nb_drones: int,
                  end_zone: str) -> None:
@@ -233,3 +159,52 @@ class Connection:
     def has_room(self, drones_on_link: int) -> bool:
         """Return True if one more drone can use this connection."""
         return drones_on_link < self.max_link_capacity
+
+
+class Simulation:
+    def __init__(self, drones: list[Drone],
+                 path: list[str],
+                 connections: list[Connection],
+                 fleet: Fleet,
+                 zones_by_name: str) -> None:
+        self.drones: list[Drone] = drones
+        self.path: list[str] = path
+        self.connections: list[Connection] = connections
+        self.history: list[list[str]] = []
+        self.fleet: Fleet = fleet
+        self.zones_by_name: dict[str, Zone] = zones_by_name
+        self.paths: dict[int, list[str]] = {}
+        for drone in self.drones:
+            self.paths[drone.drone_id] = self.path.copy()
+        print(f"sto stampando i path per ogni drone: {self.paths}")
+
+    def run(self) -> bool:
+        turn: list[str] = []
+        for drone in self.drones:
+            if drone.path_index == len(self.paths[drone.drone_id]) - 1:
+                continue
+            tmp = self.zones_by_name[self.paths[drone.drone_id]
+                                     [drone.path_index + 1]]
+            next_zone = tmp
+            if drone.connection is not None:
+                drone.go_to_zone(next_zone.name)
+                turn.append(f"D{drone.drone_id}-{drone.zone}")
+                drone.advance_path()
+                continue
+            if next_zone.typezone == ZoneType.RESTRICTED:
+                for connection in self.connections:
+                    if connection.other_end(drone.zone) == next_zone.name:
+                        drone.go_to_connection_from_zone(connection.name)
+                        drone.started = True
+                        turn.append(f"D{drone.drone_id}-"
+                                    f"{connection.name}")
+                        break
+                continue
+            drone.go(self.paths[drone.drone_id][drone.path_index + 1])
+            print(drone.zone)
+            turn.append(f"D{drone.drone_id}-{drone.zone}")
+            drone.advance_path()
+        self.history.append(turn)
+        if not turn:
+            pass
+        return self.fleet.check_if_end()
