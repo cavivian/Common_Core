@@ -161,50 +161,116 @@ class Connection:
         return drones_on_link < self.max_link_capacity
 
 
+class Movement:
+    def __init__(self, drone: Drone, destination: Zone,
+                 destination_type: ZoneType, action: str,
+                 connection: Connection | None = None) -> None:
+        self.drone: Drone = drone
+        self.destination: Zone = destination
+        self.destination_type: ZoneType = destination_type
+        self.action: str = action
+        self.connection: Connection | None = connection
+
+
 class Simulation:
     def __init__(self, drones: list[Drone],
                  path: list[str],
                  connections: list[Connection],
                  fleet: Fleet,
-                 zones_by_name: str) -> None:
+                 zones_by_name: dict[str, Zone]) -> None:
         self.drones: list[Drone] = drones
-        self.path: list[str] = path
+        self.path: list[str] = path  # contiene la sequenza dei nomi delle zone che un drone deve attraversare.
         self.connections: list[Connection] = connections
-        self.history: list[list[str]] = []
+        self.history: list[list[str]] = []  # contiene i movimenti registrati nei turni precedenti
         self.fleet: Fleet = fleet
-        self.zones_by_name: dict[str, Zone] = zones_by_name
+        self.zones_by_name: dict[str, Zone] = zones_by_name  # contiene invece tutte le zone, associate al loro nome.
         self.paths: dict[int, list[str]] = {}
         for drone in self.drones:
             self.paths[drone.drone_id] = self.path.copy()
-        print(f"sto stampando i path per ogni drone: {self.paths}")
 
     def run(self) -> bool:
-        turn: list[str] = []
+        movements: list[Movement] = []
         for drone in self.drones:
             if drone.path_index == len(self.paths[drone.drone_id]) - 1:
                 continue
-            tmp = self.zones_by_name[self.paths[drone.drone_id]
-                                     [drone.path_index + 1]]
-            next_zone = tmp
+            next_zone = self.zones_by_name[
+                self.paths[drone.drone_id][drone.path_index + 1]
+            ]
             if drone.connection is not None:
-                drone.go_to_zone(next_zone.name)
-                turn.append(f"D{drone.drone_id}-{drone.zone}")
-                drone.advance_path()
+                self.handle_conn_arrival(drone, next_zone, movements)
                 continue
             if next_zone.typezone == ZoneType.RESTRICTED:
-                for connection in self.connections:
-                    if connection.other_end(drone.zone) == next_zone.name:
-                        drone.go_to_connection_from_zone(connection.name)
-                        drone.started = True
-                        turn.append(f"D{drone.drone_id}-"
-                                    f"{connection.name}")
-                        break
+                self.handle_restricted_entry(
+                    drone, next_zone, movements
+                )
                 continue
-            drone.go(self.paths[drone.drone_id][drone.path_index + 1])
-            print(drone.zone)
-            turn.append(f"D{drone.drone_id}-{drone.zone}")
-            drone.advance_path()
-        self.history.append(turn)
-        if not turn:
-            pass
+            movements.append(
+                Movement(
+                    drone, next_zone, next_zone.typezone, "move"
+                )
+            )
         return self.fleet.check_if_end()
+
+    def how_many_drones(self, zona: str) -> int:
+        count: int = 0
+        for drone in self.drones:
+            if drone.zone == zona:
+                count += 1
+        return count
+
+    def handle_conn_arrival(self, drone: Drone, next_zone: Zone,
+                            movements: list[Movement]) -> None:
+        movement = Movement(
+            drone, next_zone, next_zone.typezone, "move"
+        )
+        movements.append(movement)
+
+    def handle_restricted_entry(self, drone: Drone, next_zone: Zone,
+                                movements: list[Movement]) -> None:
+        for connection in self.connections:
+            if connection.other_end(drone.zone) == next_zone.name:
+                movement = Movement(
+                    drone,
+                    next_zone,
+                    next_zone.typezone,
+                    "enter_connection",
+                    connection
+                )
+                movements.append(movement)
+                break
+
+    def count_arrivals(self, zone: Zone,
+                       movements: list[Movement]) -> int:
+        count = 0
+        for movement in movements:
+            if (movement.action == "move"
+                    and movement.destination.name == zone.name):
+                count += 1
+        return count
+
+    def count_departures(self, zone: Zone,
+                         movements: list[Movement]) -> int:
+        count = 0
+        for movement in movements:
+            if (movement.action in ("move", "enter_connection")
+                    and movement.drone.zone == zone.name):
+                count += 1
+        return count
+
+    def check_zone_capacity(self, zone: Zone,
+                        movements: list[Movement]) -> bool:
+        if zone.status in (ZoneStatus.START_HUB, ZoneStatus.END_HUB):
+            return True
+        current = self.how_many_drones(zone.name)
+        departures = self.count_departures(zone, movements)
+        arrivals = self.count_arrivals(zone, movements)
+        total = current - departures + arrivals
+        return total <= zone.max_drones
+
+    def check_all_zone_capacities(self, movements: list[Movement]
+                                 ) -> bool:
+        for zone in self.zones_by_name.values():
+            if zone.max_drones is not None:
+                if not self.check_zone_capacity(zone, movements):
+                    return False
+        return True
