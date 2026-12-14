@@ -1,5 +1,5 @@
 import pygame
-from classes import Zone, Drone, Connection, Simulation
+from classes import Zone, Drone, Connection
 
 WIDTH, HEIGHT = 800, 600
 
@@ -8,12 +8,11 @@ class Visual:
     """Graphical representation using pygame"""
 
     def __init__(self, zones: list[Zone], drones: list[Drone],
-                 connection: list[Connection], simulation: Simulation) -> None:
+                 connection: list[Connection]) -> None:
         """Variable declarations"""
         self.zones: list[Zone] = zones
         self.drones: list[Drone] = drones
         self.connections: list[Connection] = connection
-        self.simulation: Simulation = simulation
         self.running: bool = True
         self.delta_time: float = 0.0
         self.maps = Maps(self.zones)
@@ -22,7 +21,7 @@ class Visual:
         self.cell_size: float = 0
         self.zone_positions: dict[str, tuple[float, float]] = {}
         self.radius: float = 35
-        self.moving: bool = False
+        # self.moving: bool = False
 
     def body(self) -> None:
         """Main part of this class. Its chores are:
@@ -64,7 +63,7 @@ class Visual:
                 self.running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
-                    self.simulation.run()
+                    pass
 
     def calculate_cell_size(self, larghezza: float, altezza: float) -> None:
         """This method calculates the height and the  width of the cells"""

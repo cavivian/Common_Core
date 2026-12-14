@@ -24,8 +24,6 @@ class Drone:
         self.zone: str = start  # mi dice il nome della zona in cui si trova
         self.connection: str | None = None
         # ^ mi dice il nome della connessione in cui si trova
-        self.path_index: int = 0
-        self.started: bool = False
 
     def __str__(self) -> str:
         return str(self.drone_id)
@@ -46,9 +44,6 @@ class Drone:
         None when the drone moves on"""
         self.zone = update_zone
         self.connection = None
-
-    def advance_path(self) -> None:
-        self.path_index += 1
 
 
 class Fleet:
@@ -161,50 +156,3 @@ class Connection:
         return drones_on_link < self.max_link_capacity
 
 
-class Simulation:
-    def __init__(self, drones: list[Drone],
-                 path: list[str],
-                 connections: list[Connection],
-                 fleet: Fleet,
-                 zones_by_name: str) -> None:
-        self.drones: list[Drone] = drones
-        self.path: list[str] = path
-        self.connections: list[Connection] = connections
-        self.history: list[list[str]] = []
-        self.fleet: Fleet = fleet
-        self.zones_by_name: dict[str, Zone] = zones_by_name
-        self.paths: dict[int, list[str]] = {}
-        for drone in self.drones:
-            self.paths[drone.drone_id] = self.path.copy()
-        print(f"sto stampando i path per ogni drone: {self.paths}")
-
-    def run(self) -> bool:
-        turn: list[str] = []
-        for drone in self.drones:
-            if drone.path_index == len(self.paths[drone.drone_id]) - 1:
-                continue
-            tmp = self.zones_by_name[self.paths[drone.drone_id]
-                                     [drone.path_index + 1]]
-            next_zone = tmp
-            if drone.connection is not None:
-                drone.go_to_zone(next_zone.name)
-                turn.append(f"D{drone.drone_id}-{drone.zone}")
-                drone.advance_path()
-                continue
-            if next_zone.typezone == ZoneType.RESTRICTED:
-                for connection in self.connections:
-                    if connection.other_end(drone.zone) == next_zone.name:
-                        drone.go_to_connection_from_zone(connection.name)
-                        drone.started = True
-                        turn.append(f"D{drone.drone_id}-"
-                                    f"{connection.name}")
-                        break
-                continue
-            drone.go(self.paths[drone.drone_id][drone.path_index + 1])
-            print(drone.zone)
-            turn.append(f"D{drone.drone_id}-{drone.zone}")
-            drone.advance_path()
-        self.history.append(turn)
-        if not turn:
-            pass
-        return self.fleet.check_if_end()
