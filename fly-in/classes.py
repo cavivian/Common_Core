@@ -24,8 +24,6 @@ class Drone:
         self.zone: str = start  # mi dice il nome della zona in cui si trova
         self.connection: str | None = None
         # ^ mi dice il nome della connessione in cui si trova
-        self.path_index: int = 0
-        self.started: bool = False
 
     def __str__(self) -> str:
         return str(self.drone_id)
@@ -46,9 +44,6 @@ class Drone:
         None when the drone moves on"""
         self.zone = update_zone
         self.connection = None
-
-    def advance_path(self) -> None:
-        self.path_index += 1
 
 
 class Fleet:
@@ -161,6 +156,7 @@ class Connection:
         return drones_on_link < self.max_link_capacity
 
 
+<<<<<<< HEAD
 class Movement:
     def __init__(self, drone: Drone, destination: Zone,
                  destination_type: ZoneType, action: str,
@@ -274,3 +270,5 @@ class Simulation:
                 if not self.check_zone_capacity(zone, movements):
                     return False
         return True
+=======
+>>>>>>> 5b24640c3d8da7bfcc3b9ec7b361a2483b86c406

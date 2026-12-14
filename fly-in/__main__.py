@@ -1,8 +1,9 @@
 import sys
 from parse import Parsing, ParseError
-from classes import ZoneStatus, Fleet, Simulation
+from classes import ZoneStatus, Fleet
 from algorithm import Graph
 from visual import Visual
+from simulation import Simulation
 
 
 # class Main:
@@ -18,18 +19,10 @@ def main() -> None:
         end = next(z.name for z in io.zone
                    if z.status == ZoneStatus.END_HUB)
         fleet = Fleet(start, io.nb_drones, end)
-        # maps = Maps(io.zone)
-        # maps.build_matrix()
         graph = Graph(io.zone, io.connections, start, end)
         graph.zones_by_name[start].x
-        simulation = Simulation(
-                                fleet.drones,
-                                graph.path,
-                                io.connections,
-                                fleet,
-                                graph.zones_by_name
-                            )
-        visual = Visual(io.zone, fleet.drones, io.connections, simulation)
+        visual = Visual(io.zone, fleet.drones, io.connections)
+        simulation = Simulation(io.nb_drones, graph)
         visual.body()
     except FileNotFoundError:
         raise SystemExit(f"Error: file '{sys.argv[1]}' not found")

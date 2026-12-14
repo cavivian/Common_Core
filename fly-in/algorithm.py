@@ -30,6 +30,7 @@ class Graph:
                 continue
             name_zone[c.zone1].append(c)
             name_zone[c.zone2].append(c)
+        print(self.zones_by_name)
         return name_zone
 
     def dijkstra(self) -> dict[str, float]:
