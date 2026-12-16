@@ -21,6 +21,7 @@ class ParseError(Exception):
     and the problem"""
 
     def __init__(self, index: int, cause: str) -> None:
+        """This method initialize the variables utilized in this class"""
         self.index = index
         self.cause = cause
         super().__init__(f"line {index}: {cause}")
@@ -31,6 +32,7 @@ class Parsing:
     the file given is written correctly"""
 
     def __init__(self, path: str) -> None:
+        """This method initialize the variables utilized in this class"""
         self.path: str = path
         self.connections: list[Connection] = []
         self.zone: list[Zone] = []
@@ -76,7 +78,7 @@ class Parsing:
         it can be an int, else raise an error"""
         nb_drones = int(match_drones.group('numbers'))
         if nb_drones <= 0:
-            raise ValueError("nb_drones must be positive")
+            raise ValueError("nb_drones must be positive or more than zero")
         if self.nb_drones is not None:
             raise ValueError("nb_drones defined more than once")
         self.nb_drones = nb_drones
@@ -130,7 +132,8 @@ class Parsing:
         self.connections.append(Connection(zone1=result['zone1'],
                                            zone2=result['zone2'],
                                            max_link_capacity=capacity,
-                                           name=result))
+                                           name=f"{result['zone1']}-"
+                                           f"{result['zone2']}"))
 
     def give_default(self, storage: dict[str, str],
                      defaults: dict[str, str]) -> dict[str, str]:

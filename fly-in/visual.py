@@ -1,5 +1,6 @@
 import pygame
 from classes import Zone, Drone, Connection
+from simulation import Simulation
 
 WIDTH, HEIGHT = 800, 600
 
@@ -8,7 +9,8 @@ class Visual:
     """Graphical representation using pygame"""
 
     def __init__(self, zones: list[Zone], drones: list[Drone],
-                 connection: list[Connection]) -> None:
+                 connection: list[Connection],
+                 simulation: Simulation) -> None:
         """Variable declarations"""
         self.zones: list[Zone] = zones
         self.drones: list[Drone] = drones
@@ -21,7 +23,8 @@ class Visual:
         self.cell_size: float = 0
         self.zone_positions: dict[str, tuple[float, float]] = {}
         self.radius: float = 35
-        # self.moving: bool = False
+        self.simulation: Simulation = simulation
+        self.turn: int = 0
 
     def body(self) -> None:
         """Main part of this class. Its chores are:
@@ -63,7 +66,10 @@ class Visual:
                 self.running = False
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RIGHT:
-                    pass
+                    if self.turn < self.simulation.total_turns:
+                        self.simulation.apply_turn(self.drones, self.turn + 1)
+                        self.turn += 1
+                        self.simulation.output_lines(self.turn)
 
     def calculate_cell_size(self, larghezza: float, altezza: float) -> None:
         """This method calculates the height and the  width of the cells"""
@@ -169,9 +175,3 @@ class Maps:
             column: int = z.x - self.min_x
             row: int = self.max_y - z.y
             self.matrix[row][column] = z
-        # questa seconda parte è solo di debug, quando il
-        # progetto è finito si può togliere
-        larghezza = self.max_y
-        for riga in self.matrix:
-            celle = [str(c).ljust(larghezza) for c in riga]
-            print(" ".join(celle))

@@ -25,12 +25,6 @@ class Drone:
         self.connection: str | None = None
         # ^ mi dice il nome della connessione in cui si trova
 
-    def __str__(self) -> str:
-        return str(self.drone_id)
-
-    def __repr__(self) -> str:
-        return self.__str__()
-
     def go(self, update: str) -> None:
         """Updating the zone name when the drone moves on"""
         self.zone = update
@@ -56,7 +50,6 @@ class Fleet:
         self.end_zone: str = end_zone
         self.drones: list[Drone] = []
         self.create_list_of_class_drones()
-        print(f"number of drones :{self.drones}")
 
     def create_list_of_class_drones(self) -> None:
         """Create one Drone for each id, from 1 to nb_drones."""
@@ -86,12 +79,6 @@ class Zone:
         self.color: str | None = color
         self.max_drones: int = max_drones
         self.status = status
-
-    def __str__(self):
-        return (self.name)
-
-    def __repr__(self):
-        return self.__str__()
 
     def has_priority(self) -> bool:
         """Return True if the zone has priority"""
@@ -136,12 +123,6 @@ class Connection:
         self.max_link_capacity: int = max_link_capacity
         self.zone2: str = zone2
         self.name: str = name
-
-    def __str__(self):
-        return str(self.zone1)
-
-    def __repr__(self):
-        return self.__str__()
 
     def other_end(self, zone: str) -> str:
         """Return the zone at the opposite end of the connection."""

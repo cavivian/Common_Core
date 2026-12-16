@@ -10,7 +10,7 @@ install:
 	uv sync
 
 run:
-	@uv run python3 __main__.py maps/hard/01_maze_nightmare.txt
+	@uv run python3 __main__.py maps/medium/01_dead_end_trap.txt
 
 debug:
 	$(PYTHON) pdb $(MAIN)
@@ -22,12 +22,12 @@ clean:
 	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null; true
 
 lint:
-	flake8
-	uv run mypy --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	flake8 --extend-exclude=.venv
+	mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs 
 
 lint-strict:
 	flake8
-	uv run mypy --strict
+	mypy --strict
 
 
 .PHONY: install run debug clean lint lint-strict
