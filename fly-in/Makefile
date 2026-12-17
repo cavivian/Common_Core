@@ -10,7 +10,7 @@ install:
 	uv sync
 
 run:
-	@uv run python3 __main__.py maps/medium/01_dead_end_trap.txt
+	@uv run python3 __main__.py maps/medium/02_circular_loop.txt
 
 debug:
 	$(PYTHON) pdb $(MAIN)

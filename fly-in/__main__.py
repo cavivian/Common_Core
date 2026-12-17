@@ -14,7 +14,7 @@ class Main:
         try:
             io = Parsing(sys.argv[1])
             io.open()
-            # assert io.nb_drones is not None
+            assert io.nb_drones is not None
             start = next(z.name for z in io.zone
                          if z.status == ZoneStatus.START_HUB)
             end = next(z.name for z in io.zone

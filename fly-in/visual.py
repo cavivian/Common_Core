@@ -69,6 +69,7 @@ class Visual:
                     if self.turn < self.simulation.total_turns:
                         self.simulation.apply_turn(self.drones, self.turn + 1)
                         self.turn += 1
+                        self.simulation.count(self.turn)
                         self.simulation.output_lines(self.turn)
 
     def calculate_cell_size(self, larghezza: float, altezza: float) -> None:
@@ -136,8 +137,8 @@ class Visual:
             top = (x, y - 15)
             inf_sx = (x - 15, y + 15)
             inf_dx = (x + 15, y + 15)
-            pygame.draw.polygon(screen, (0, 0, 0), (coord, top, inf_sx, inf_dx)
-                                )
+            pygame.draw.polygon(screen, drone.color,
+                                (coord, top, inf_sx, inf_dx))
 
 
 class Maps:

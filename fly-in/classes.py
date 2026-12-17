@@ -1,4 +1,5 @@
 from enum import Enum
+from random import randint
 
 
 class ZoneType(Enum):
@@ -23,7 +24,7 @@ class Drone:
         self.drone_id: int = drone_id  # indice del drone
         self.zone: str = start  # mi dice il nome della zona in cui si trova
         self.connection: str | None = None
-        # ^ mi dice il nome della connessione in cui si trova
+        self.color = (randint(0, 255), randint(0, 255), randint(0, 255))
 
     def go(self, update: str) -> None:
         """Updating the zone name when the drone moves on"""

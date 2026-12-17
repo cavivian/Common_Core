@@ -167,3 +167,26 @@ class Simulation:
             drone.go_to_zone(zone)
             if conn_name is not None:
                 drone.go_to_connection_from_zone(conn_name)
+
+    # def count(self, turn):
+    #     for zone in self.graph.zones_by_name.keys():
+    #         count = 0
+    #         for drone in self.snapshots[turn]:
+    #             if drone[1] is None:
+    #                 if drone[0] == zone:
+    #                     count += 1
+    #         print(f"{count}/{self.graph.zones_by_name[zone].max_drones}")
+
+    def count(self, turn: int) -> None:
+        print(f"\n--- TURN {turn} ---")
+        for zone in self.graph.zones_by_name:
+            count = 0
+            for drone in self.snapshots[turn]:
+                if drone[1] is None and drone[0] == zone:
+                    count += 1
+            if count > 0:
+                zone_obj = self.graph.zones_by_name[zone]
+                if zone_obj.status == ZoneStatus.HUB:
+                    print(f"{zone}: {count}/{zone_obj.max_drones}")
+                else:
+                    print(f"{zone}: {count}")

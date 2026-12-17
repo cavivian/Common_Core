@@ -14,6 +14,8 @@ CONNECTIONS = r"""(?:connection):\s
 ZONE_DEFAULTS: dict[str, str] = {"zone": "normal", "max_drones": "1"}
 LINK_DEFAULTS: dict[str, str] = {"max_link_capacity": "1"}
 VALID_ZONES: set[str] = {"normal", "blocked", "restricted", "priority"}
+VALID_TAGS: set[str] = {"color", "zone", "max_drones"}
+VALID_CONN_TAG: set[str] = {"max_link_capacity"}
 
 
 class ParseError(Exception):
@@ -90,6 +92,9 @@ class Parsing:
                                  ZONE_DEFAULTS)
         x = int(result['x'])
         y = int(result['y'])
+        for tag in tags.keys():
+            if tag not in VALID_TAGS:
+                raise ValueError(f"Wrong typing of '{tag}'")
         try:
             max_drones = int(tags['max_drones'])
         except ValueError as e:
@@ -111,6 +116,9 @@ class Parsing:
         result = match_connections.groupdict()
         tags = self.give_default(self.create_a_dict(result['tags']),
                                  LINK_DEFAULTS)
+        for tag in tags.keys():
+            if tag not in VALID_CONN_TAG:
+                raise ValueError(f"Wrong typing of '{tag}'")
         try:
             capacity = int(tags['max_link_capacity'])
         except ValueError as e:
